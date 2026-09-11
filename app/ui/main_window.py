@@ -944,7 +944,7 @@ class MainWindow(QMainWindow):
             box.setInformativeText("Split it into stems first to open DAW Mode?")
             box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             if box.exec() == QMessageBox.Yes:
-                self._split_stems()
+                self._split_stems(ids=[bid])
             return
         win = DawModeWindow(self.db, bid, self)
         self._daw_windows.append(win)
@@ -952,10 +952,11 @@ class MainWindow(QMainWindow):
 
     # -- stem separation --------------------------------------------------
 
-    def _split_stems(self) -> None:
-        ids = self._selected_beat_ids()
-        if not ids and self._current_beat_id:
-            ids = [self._current_beat_id]
+    def _split_stems(self, ids: Optional[list] = None) -> None:
+        if ids is None:
+            ids = self._selected_beat_ids()
+            if not ids and self._current_beat_id:
+                ids = [self._current_beat_id]
         if not ids:
             self.statusBar().showMessage("Select beats to split.", 3000)
             return
