@@ -2,6 +2,7 @@
 
 from .analysis_worker import AnalysisRunnable  # noqa: F401
 from .batch_worker import BatchRunnable, BatchSignals  # noqa: F401
+from .enhance_worker import EnhanceRunnable, EnhanceSignals  # noqa: F401
 from .export_worker import (  # noqa: F401
     ExportRunnable,
     ExportSignals,
