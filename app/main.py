@@ -1,4 +1,4 @@
-"""Entry point for Paperhand Beat Manager."""
+"""Entry point for SOUNDANCE Beat Manager."""
 
 from __future__ import annotations
 

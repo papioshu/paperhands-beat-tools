@@ -624,10 +624,11 @@ class DawModeWindow(QMainWindow):
             return
         engine = core_enhance.get_engine(engine_name)
         if not engine.available():
+            cmd = engine.install_command()
             QMessageBox.warning(
                 self, f"{engine_name} not installed",
-                f"Install {engine_name} first (pip install "
-                f"{' '.join(engine.install_command()[-1:])}), then try again.")
+                f"Install {engine_name} first (pip install {cmd[-1]}), then try again." if cmd
+                else f"{engine_name} is not included in this build.")
             return
         self._stop_all()
         out_dir = self._current_stems_dir() / f"enhanced_{engine_name}"

@@ -1,8 +1,10 @@
-# Paperhand Beat Manager
+# SOUNDANCE Beat Manager
+
+> Formerly Paperhand Beat Manager. Part of the SOUNDANCE Suite (see the SOUNDANCE repo).
 
 Catalog, tag, preview, split, and package your beats — built for producers.
 
-Paperhand Beat Manager keeps your catalog organized, stamps your producer tags
+SOUNDANCE Beat Manager keeps your catalog organized, stamps your producer tags
 on previews without touching your masters, splits beats into stems, and bundles
 clean buyer packages — all from one app.
 

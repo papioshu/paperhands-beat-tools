@@ -38,7 +38,9 @@ class DeepFilterNetEngine(EnhanceEngine):
     def available(self) -> bool:
         return importlib.util.find_spec("df") is not None
 
-    def install_command(self) -> List[str]:
+    def install_command(self) -> Optional[List[str]]:
+        if getattr(sys, "frozen", False):
+            return None  # the packaged app has no pip
         return [sys.executable, "-m", "pip", "install", "deepfilternet"]
 
     def _load_model(self):
@@ -68,7 +70,9 @@ class NoiseReduceEngine(EnhanceEngine):
     def available(self) -> bool:
         return importlib.util.find_spec("noisereduce") is not None
 
-    def install_command(self) -> List[str]:
+    def install_command(self) -> Optional[List[str]]:
+        if getattr(sys, "frozen", False):
+            return None  # the packaged app has no pip
         return [sys.executable, "-m", "pip", "install", "noisereduce"]
 
     def enhance(self, input_path: str, output_path: str) -> str:

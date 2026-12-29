@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import os
 import sys
+from pathlib import Path
 from typing import Dict, List, Optional
 
 
@@ -30,6 +31,15 @@ class StemEngine:
         return None
 
 
+def bundled_model_dir() -> Optional[Path]:
+    """``models/demucs`` in the packaged app's bundle (holds htdemucs), else None."""
+    if not getattr(sys, "frozen", False):
+        return None
+    # onedir build: _MEIPASS is the _internal folder (same lookup as ffmpeg_runtime)
+    d = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "models" / "demucs"
+    return d if (d / "htdemucs.yaml").exists() else None
+
+
 class DemucsEngine(StemEngine):
     name = "Demucs"
 
@@ -40,14 +50,18 @@ class DemucsEngine(StemEngine):
     def available(self) -> bool:
         return importlib.util.find_spec("demucs") is not None
 
-    def install_command(self) -> List[str]:
+    def install_command(self) -> Optional[List[str]]:
+        if getattr(sys, "frozen", False):
+            return None  # the packaged app has no pip; Demucs is bundled
         # demucs + a NumPy-2-safe torch; torchcodec is avoided (we save via soundfile)
         return [sys.executable, "-m", "pip", "install", "demucs"]
 
     def _load_model(self):
         if self._model is None:
             from demucs.pretrained import get_model
-            self._model = get_model(self.model_name)
+            # The installer bundles the default model so the first split works offline.
+            repo = bundled_model_dir() if self.model_name == "htdemucs" else None
+            self._model = get_model(self.model_name, repo=repo)
             self._model.eval()
         return self._model
 

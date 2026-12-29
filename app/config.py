@@ -10,7 +10,7 @@ _KEY = "watched_folders"
 _TAGS_KEY = "tags_folder"
 _PRODUCER_KEY = "producer"
 _MASTER_WAV_KEY = "convert_master_to_wav"
-_UPDATE_REPO_KEY = "update_repo"
+_UPDATE_MANIFEST_KEY = "update_manifest"
 
 
 def _settings():
@@ -110,13 +110,9 @@ def set_audio_output(description: str) -> None:
     _settings().setValue(_AUDIO_OUTPUT_KEY, description or "")
 
 
-def update_repo(default: str = None) -> str:
-    """GitHub 'owner/name' the app checks for updates (empty = disabled)."""
+def update_manifest(default: str = None) -> str:
+    """URL of the SOUNDANCE updates.json the app checks (empty = disabled)."""
     if default is None:
-        from app.version import UPDATE_REPO
-        default = UPDATE_REPO
-    return str(_settings().value(_UPDATE_REPO_KEY, default) or default)
-
-
-def set_update_repo(repo: str) -> None:
-    _settings().setValue(_UPDATE_REPO_KEY, repo.strip())
+        from app.version import UPDATE_MANIFEST
+        default = UPDATE_MANIFEST
+    return str(_settings().value(_UPDATE_MANIFEST_KEY, default) or default)

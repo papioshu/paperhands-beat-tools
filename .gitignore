@@ -11,6 +11,7 @@ build/
 dist/
 packaging/build.log
 packaging/Output/
+packaging/models/
 *.spec.bak
 
 # Working audio folders — keep the folders, ignore their contents

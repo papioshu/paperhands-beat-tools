@@ -177,11 +177,11 @@ class MainWindow(QMainWindow):
         self._update_duplicate_indicator()
         self._startup_safety()        # rolling DB backup + crash-recovery prompt
 
-        repo = config.update_repo()
+        manifest = config.update_manifest()
         # Silent startup check when configured; skipped under the offscreen test
         # platform so the suite never makes network calls.
-        if repo and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
-            self.update_checker.check_async(repo, __version__)
+        if manifest and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
+            self.update_checker.check_async(manifest, __version__)
 
     # -- construction ------------------------------------------------------
 
@@ -982,6 +982,10 @@ class MainWindow(QMainWindow):
             lambda: (self.stem_engine._load_model(), "")[1], sig))
 
     def _prompt_install_demucs(self, then) -> None:
+        if self.stem_engine.install_command() is None:
+            QMessageBox.warning(self, "Stem separation",
+                                "Stem separation is not included in this build.")
+            return
         box = QMessageBox(self)
         box.setWindowTitle("Install stem separator")
         box.setText("Demucs (stem separation) isn't installed.")
@@ -1933,12 +1937,9 @@ class MainWindow(QMainWindow):
             self.player.set_output_device(config.audio_output())
         if dlg.check_updates:
             self._manual_update_check = True
-            self.update_checker.check_async(config.update_repo(), __version__)
+            self.update_checker.check_async(config.update_manifest(), __version__)
 
     def _on_update_checked(self, available: bool, version: str, url: str, error: str) -> None:
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-
         if available and url:
             self.statusBar().showMessage(f"Update available: {version}", 8000)
             box = QMessageBox(self)
@@ -1946,14 +1947,11 @@ class MainWindow(QMainWindow):
             box.setText(f"A new version ({version}) is available.")
             box.setInformativeText("Download and install it now?")
             btn_install = box.addButton("Download && Install", QMessageBox.AcceptRole)
-            btn_page = box.addButton("Open page", QMessageBox.ActionRole)
             box.addButton("Later", QMessageBox.RejectRole)
             box.exec()
             clicked = box.clickedButton()
             if clicked is btn_install:
-                self._download_and_install(config.update_repo())
-            elif clicked is btn_page:
-                QDesktopServices.openUrl(QUrl(url))
+                self._download_and_install(config.update_manifest())
         elif self._manual_update_check:
             if error:
                 QMessageBox.information(self, "Updates", f"Couldn't check: {error}")
@@ -1962,17 +1960,15 @@ class MainWindow(QMainWindow):
                                         f"You're on the latest version ({__version__}).")
         self._manual_update_check = False
 
-    def _download_and_install(self, repo: str) -> None:
+    def _download_and_install(self, manifest_url: str) -> None:
         import tempfile
 
-        dest = str(Path(tempfile.gettempdir()) / "PaperhandsBeatTools-setup.exe")
+        dest = str(Path(tempfile.gettempdir()) / "SOUNDANCE-BeatManager-setup.exe")
         self.progress.begin("Downloading update", 1)
 
         def work():
-            url = updater.latest_installer_url(repo)
-            if not url:
-                raise RuntimeError("The latest release has no installer (.exe) asset.")
-            return updater.download(url, dest)
+            entry = updater.fetch_manifest_entry(manifest_url)
+            return updater.download(entry["url"], dest, entry.get("sha256", ""))
 
         self.pool.start(FunctionExportRunnable(work, self.install_signals))
 

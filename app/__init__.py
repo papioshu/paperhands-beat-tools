@@ -1,1 +1,1 @@
-"""Paperhand Beat Manager — desktop app."""
+"""SOUNDANCE Beat Manager — desktop app."""

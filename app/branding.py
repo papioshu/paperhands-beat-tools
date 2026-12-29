@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-APP_NAME = "Paperhand Beat Manager"
+APP_NAME = "SOUNDANCE Beat Manager"
 PUBLISHER = "Paperhand"
 
 

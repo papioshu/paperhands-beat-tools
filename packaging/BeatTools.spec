@@ -49,6 +49,12 @@ for exe_name in ("ffmpeg.exe", "ffprobe.exe"):
 hiddenimports += ["app", "core", "sklearn.utils._typedefs",
                   "sklearn.neighbors._partition_nodes", "scipy.special.cython_special"]
 
+# Default Demucs model (htdemucs), fetched by build.ps1, so the first split works offline.
+_models = os.path.join(ROOT, "packaging", "models", "demucs")
+if not os.path.exists(os.path.join(_models, "htdemucs.yaml")):
+    raise SystemExit("packaging/models/demucs missing: run packaging\\build.ps1")
+datas.append((_models, "models/demucs"))
+
 # Branding assets (icon/logo) for the window + header.
 for _asset in ("icon.ico", "icon.png", "icon.svg"):
     _p = os.path.join(ROOT, "assets", _asset)

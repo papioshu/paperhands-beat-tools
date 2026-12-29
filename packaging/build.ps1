@@ -21,6 +21,21 @@ Write-Host "==> Building Output for version $ver" -ForegroundColor Cyan
 $out = "packaging\Output"
 New-Item -ItemType Directory -Force $out | Out-Null
 
+# Default Demucs model (htdemucs), bundled so the first split works offline. Downloaded once.
+$models = "packaging\models\demucs"
+$weights = "$models\955717e8-8726e21a.th"
+New-Item -ItemType Directory -Force $models | Out-Null
+if (-not (Test-Path $weights)) {
+    Write-Host "==> Downloading htdemucs weights..." -ForegroundColor Cyan
+    Invoke-WebRequest "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th" -OutFile $weights
+}
+# Demucs names its weight files <sig>-<first 8 hex of sha256>.th
+if (-not (Get-FileHash $weights -Algorithm SHA256).Hash.ToLower().StartsWith("8726e21a")) {
+    Remove-Item $weights; throw "htdemucs weights failed their checksum."
+}
+$remote = python -c "import demucs, os; print(os.path.join(os.path.dirname(demucs.__file__), 'remote'))"
+Copy-Item "$remote\htdemucs.yaml" $models -Force
+
 if (-not $SkipBundle) {
     Write-Host "==> PyInstaller bundle..." -ForegroundColor Cyan
     python -m PyInstaller packaging/BeatTools.spec --noconfirm
@@ -49,6 +64,7 @@ if ($Release) {
     if ($iscc) {
         Write-Host "==> Building installer..." -ForegroundColor Cyan
         & $iscc "/DMyAppVersion=$ver" "packaging\installer.iss"
+        if ($LASTEXITCODE) { throw "ISCC failed" }
     } else {
         Write-Host "==> Inno Setup not found - skipping Setup.exe." -ForegroundColor Yellow
         Write-Host "    Install with: winget install JRSoftware.InnoSetup" -ForegroundColor Yellow
@@ -57,13 +73,13 @@ if ($Release) {
     Write-Host "==> Building portable ZIP..." -ForegroundColor Cyan
     # A 'portable.txt' marker makes the app store its data beside the exe.
     New-Item -ItemType File -Force "dist\PaperhandsBeatTools\portable.txt" | Out-Null
-    $zip = "$out\PaperhandBeatManager-Portable-$ver.zip"
+    $zip = "$out\SOUNDANCE-BeatManager-Portable-$ver.zip"
     if (Test-Path $zip) { Remove-Item $zip }
     Compress-Archive -Path "dist\PaperhandsBeatTools\*" -DestinationPath $zip
     Remove-Item "dist\PaperhandsBeatTools\portable.txt"
 
     Write-Host "==> SHA256 checksums..." -ForegroundColor Cyan
-    foreach ($f in @("$out\PaperhandsBeatTools-Setup-$ver.exe", $zip)) {
+    foreach ($f in @("$out\SOUNDANCE-BeatManager-Setup-$ver.exe", $zip)) {
         if (Test-Path $f) {
             $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
             "$h  $(Split-Path $f -Leaf)" | Out-File -Encoding ascii "$f.sha256"

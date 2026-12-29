@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+- **Now SOUNDANCE Beat Manager**, part of the SOUNDANCE Suite. Your library stays where it was
+  (`Documents\Paperhand Beat Manager`) and the installer upgrades the old copy in place.
+- The default stem model (htdemucs) ships with the installer, so the first split works offline.
+- Updates come from the shared SOUNDANCE update list, and every download is checked against its
+  SHA-256 before it runs (no hash, no install).
+- The installer is one screen with one Install button. It still isn't code-signed, so Windows
+  SmartScreen warns on first run (More info → Run anyway).
+
 ## 1.2.9
 - Tag stretch/BPM-match preview no longer freezes the UI: the phase-vocoder
   render runs off the UI thread (preview, place-on-click, and live playback) and
